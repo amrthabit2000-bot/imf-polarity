@@ -2,9 +2,7 @@
 
 Daily toward/away polarity of the interplanetary magnetic field (IMF) from NASA OMNI2 hourly data, 1963 to the present, with a quality column for every day.
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24788617.svg)](https://doi.org/10.5281/zenodo.24788617)
-
-Versions 1.0.1 and 1.0.2 are archived under https://doi.org/10.5281/zenodo.24443175.
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24443175.svg)](https://doi.org/10.5281/zenodo.24443175)
 
 A day is **toward (T)** when the field points toward the Sun along the Parker spiral and **away (A)** when it points away from it. The package downloads the OMNI2 hourly files, labels each day, and sorts geomagnetic indices (Dst, Kp, ap, AE, AL, AU, PC(N)), Bz (GSM), the electric field, or the user's own daily data into T and A days by month, calendar month and season. It has a desktop window, a command line and a Python interface.
 
