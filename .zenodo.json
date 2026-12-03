@@ -1,0 +1,31 @@
+{
+  "title": "IMF-Polarity: daily toward/away polarity of the interplanetary magnetic field from NASA OMNI2 hourly data",
+  "upload_type": "software",
+  "description": "<p>IMF-Polarity labels each day from 1963 to the present as toward (T) or away (A) from the Sun, using the interplanetary magnetic field Bx and By components in NASA's OMNI2 hourly data (King and Papitashvili, 2005).</p><p>Method. The daily mean (Bx, By) vector gives the azimuth phi. Half-plane rule (default): T if phi &gt;= 225 deg or phi &lt; 45 deg, A otherwise; the 45-225 deg boundary is perpendicular to the mean Parker spiral. Quadrant rule: T for 270-360 deg, A for 90-180 deg, as in NASA's OMNIWeb daily polarity table. A day is kept when it has at least 12 hourly values and when at least 75 % of those hours agree with the day's polarity; the share of agreeing hours is given for every day.</p><p>Validation. The quadrant rule reproduces the OMNIWeb daily polarity table on 20,345 of 20,356 days (1963-2026). Agreement with the ground-based C7 polarity set of Vokhmyanin and Zolotova (2022) is 0.949 for the default setting and 0.968 when 90 % hour agreement is required.</p><p>Sorting. Geomagnetic indices (Dst, Kp, ap, AE, AL, AU, PC(N)), Bz (GSM), the electric field, or the user's own daily data are sorted into T and A days by month of each year, by calendar month and by season. Annual means are not offered because the spring and autumn parts of the Russell-McPherron effect cancel.</p><p>Interfaces. Desktop window, command line and Python interface; output in CSV and Excel. An Arabic user guide is included.</p><p>Earlier versions (1.0.1, 1.0.2) were archived under the concept DOI 10.5281/zenodo.24443175.</p>",
+  "creators": [
+    {
+      "name": "Thabet, Amr Ahmed",
+      "affiliation": "Independent Researcher",
+      "orcid": "0000-0003-3850-4936"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "Heliospheric magnetic field polarity",
+    "Interplanetary magnetic field",
+    "Sector polarity",
+    "OMNI2",
+    "Russell-McPherron effect",
+    "Geomagnetic indices",
+    "Python"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.24478194",
+      "relation": "isNewVersionOf",
+      "scheme": "doi",
+      "resource_type": "software"
+    }
+  ]
+}
