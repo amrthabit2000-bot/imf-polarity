@@ -196,13 +196,3 @@ def test_check_user_file(tmp_path):
     assert "up to 2 (averaged to daily)" in rep and "Days after daily averaging: 2" in rep
     assert "X: 2 values, 1 missing" in rep and "never negative" in rep.split("X:")[1].split("\n")[0]
     assert "no ATA" in rep.split("Y:")[1]
-
-
-def test_yearly_intervals():
-    """Two years with January T-A of 1 and 3: half-width = t(0.975, 1) * sd / sqrt(2) = 12.71."""
-    from imf_polarity import yearly_intervals
-    idx = pd.to_datetime(["2001-01-01", "2002-01-01", "2001-04-01", "2002-04-01", "2003-04-01"])
-    monthly = pd.DataFrame({"X_T-A": [1.0, 3.0, 2.0, 2.0, 2.0]}, index=idx)
-    cm, se = yearly_intervals(monthly, "X")
-    assert abs(cm[0] - 12.71) < 1e-9 and cm[3] == 0 and np.isnan(cm[1])
-    assert abs(se[0] - 12.71) < 1e-9 and se[1] == 0               # DJF from January; MAM from April

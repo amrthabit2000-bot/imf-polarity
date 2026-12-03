@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] - 2026-11-26
+
+### Removed
+- The T - A plot (`plot_ta`, `yearly_intervals`, the `plot` extra and the plot in the desktop window).
+  Its error bars were computed from the year-to-year scatter of monthly T - A values, while the bars
+  showed the pooled T - A of all days, so the intervals did not describe the plotted values. The tool
+  now only classifies days and sorts the data; matplotlib is no longer needed.
+
+### Unchanged
+- Daily labels and all table values (Monthly, Calendar months, Seasons) are identical to 1.0.2.
+
 ## [1.0.2] - 2026-11-23
 
 ### Changed

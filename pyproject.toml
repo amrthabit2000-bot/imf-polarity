@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "imf-polarity"
-version = "1.0.2"
+version = "2.0.0"
 description = "Daily toward/away polarity of the interplanetary magnetic field from hourly OMNI2 data"
 readme = "README.md"
 license = {text = "MIT"}
@@ -23,7 +23,6 @@ classifiers = [
 
 [project.optional-dependencies]
 test = ["pytest"]
-plot = ["matplotlib>=3.6"]
 
 [project.scripts]
 imf-polarity = "imf_polarity.__main__:main"

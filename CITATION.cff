@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "imf-polarity: daily toward/away polarity of the interplanetary magnetic field from hourly OMNI2 data"
 type: software
-version: 1.0.2
-date-released: 2026-11-23
+version: 2.0.0
+date-released: 2026-11-26
 doi: 10.5281/zenodo.24443175
 license: MIT
 repository-code: "https://github.com/amrthabit2000-bot/imf-polarity"

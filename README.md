@@ -40,18 +40,18 @@ imf-polarity gives researchers and students a documented, tested and reproducibl
 
 ## Installation
 
-Python 3.9 or later. Tested with Python 3.11, numpy 2.4.6, pandas 2.3.3, requests 2.34.2, openpyxl 3.1.5 and matplotlib 3.11.2; the automated tests also run with the oldest supported versions (numpy 1.23, pandas 1.5).
+Python 3.9 or later. Tested with Python 3.11, numpy 2.4.6, pandas 2.3.3, requests 2.34.2 and openpyxl 3.1.5; the automated tests also run with the oldest supported versions (numpy 1.23, pandas 1.5).
 
-Install from GitHub, with the plotting extra:
+Install from GitHub:
 
 ```
-python -m pip install "imf-polarity[plot] @ git+https://github.com/amrthabit2000-bot/imf-polarity@v1.0.2"
+python -m pip install "imf-polarity @ git+https://github.com/amrthabit2000-bot/imf-polarity@v2.0.0"
 ```
 
 or from a downloaded copy of the repository (or the Zenodo archive):
 
 ```
-python -m pip install .[plot]
+python -m pip install .
 ```
 
 This installs the commands `imf-polarity` (command line) and `imf-polarity-gui` (desktop window). Without installing, `pip install -r requirements.txt` and `python -m imf_polarity` also work from the repository folder. An Arabic user guide is in `docs/imf-polarity_User_Guide_AR.docx`.
@@ -71,9 +71,9 @@ The window has four tabs:
 1. **Polarity**: first and last year; a setting list (default, strict 90 %, OMNIWeb table, or custom); rule; minimum hours; minimum hour agreement.
 2. **Quantities**: the OMNI2 quantities to sort into T and A; your own data file with its missing-value code, and a **Check file** button that reports the columns found, the dates, values per day, missing values, and whether the asymmetry index will be computed; the minimum number of days of each polarity in a month.
 3. **Output**: data and output folders; output file name; CSV and/or Excel; refresh of the downloaded data.
-4. **Results**: the number of T, A and unlabelled days; a table of T − A by season for each quantity; a plot of T − A by calendar month and by season, with 95 % intervals from the scatter between years and the two equinoxes marked, and **Save plot** (PNG, PDF or SVG, 300 dpi).
+4. **Results**: the number of T, A and unlabelled days, and a table of T − A by season for each quantity. The full tables are in the output files.
 
-Below the tabs: Run, Cancel (stops after the current step), Open output folder, Open Excel file, About the method, a progress bar and a log. Hovering over an option shows a short help text. The settings are saved in `.imf_polarity_gui.json` in the user's home folder and restored at the next start. The plot needs matplotlib; without it the window works without the plot.
+Below the tabs: Run, Cancel (stops after the current step), Open output folder, Open Excel file, About the method, a progress bar and a log. Hovering over an option shows a short help text. The settings are saved in `.imf_polarity_gui.json` in the user's home folder and restored at the next start.
 
 ### Command line
 
@@ -106,15 +106,7 @@ days = daily_polarity(read_omni2_hourly(paths))
 daily = daily_means(read_omni2_fields(paths, ["Kp_x10", "Dst"]))
 tables = sort_fields(daily, days.polarity, min_days=3)      # Monthly, Calendar months, Seasons
 to_excel(days, "results.xlsx", {"rule": "halfplane"}, daily, tables)
-
-import matplotlib.pyplot as plt                              # optional plot
-from imf_polarity import plot_ta
-fig = plt.figure(figsize=(7.2, 3.2))
-plot_ta(fig, tables, "Kp_x10", "1963-2026")
-fig.savefig("kp_ta.png", dpi=300)
 ```
-
-In the plot, bars are the pooled T − A values of the tables; error bars are 95 % intervals (Student t) of the year-to-year scatter of the monthly T − A values (seasons: mean of their months per year, December counted with the following DJF).
 
 Examples:
 - `examples/seasonal_kp_dst.py`: T − A of Kp and Dst by calendar month and season (Russell–McPherron effect).
@@ -139,7 +131,7 @@ For each quantity the tables give `<name>_T`, `<name>_A`, `<name>_T-A`, the numb
 
 ## Validation
 
-**Tests.** `python -m pytest` runs 16 tests with known answers: rule boundaries, spiral directions, the agreement threshold (18 of 24 hours passes, 17 of 24 fails), the hour count, a day off the spiral, missing hours, recovery of a planted toward–away difference, an Excel write/read round trip, a full run of the desktop window's run function on a synthetic data file, the T/A tables for planted Dst and Kp values (including a fill value and the minimum-days rule), a user data file with a missing-value code, the window's file check, and the 95 % intervals of the plot.
+**Tests.** `python -m pytest` runs 15 tests with known answers: rule boundaries, spiral directions, the agreement threshold (18 of 24 hours passes, 17 of 24 fails), the hour count, a day off the spiral, missing hours, recovery of a planted toward–away difference, an Excel write/read round trip, a full run of the desktop window's run function on a synthetic data file, the T/A tables for planted Dst and Kp values (including a fill value and the minimum-days rule), a user data file with a missing-value code, and the window's file check.
 
 **OMNIWeb table.** With `rule="quadrant"` the package gives the same code as the OMNIWeb daily polarity table on 20,345 of 20,356 days (1963-11-27 to 2026-10-29). Six of the 11 differences are days whose mean Bx or By is exactly zero, so the vector lies on a quadrant boundary; the table does not treat such days in a consistent way. The other five are in 2021 and 2023.
 

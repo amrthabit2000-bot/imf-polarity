@@ -10,7 +10,6 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from .core import OMNI2_FIELDS, daily_means, read_user_data
-from .plots import plot_ta
 from .workflow import Cancelled, run_job
 
 THIS_YEAR = dt.date.today().year
@@ -24,7 +23,6 @@ RULE_NAMES = {"Half-plane (45/225 deg boundary)": "halfplane", "Quadrant (OMNIWe
 SETTINGS_FILE = os.path.join(os.path.expanduser("~"), ".imf_polarity_gui.json")
 SAVED_KEYS = ("start", "end", "preset", "rule", "min_hours", "min_agreement", "data", "out_dir", "name",
               "csv", "excel", "min_days", "user_file", "missing")
-MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 SEASON_ORDER = ["DJF", "MAM", "JJA", "SON"]
 
 
@@ -95,7 +93,6 @@ class App(ttk.Frame):
             "out_dir": tk.StringVar(value=here), "name": tk.StringVar(value="results"),
             "csv": tk.BooleanVar(value=True), "excel": tk.BooleanVar(value=True), "refresh": tk.BooleanVar(value=False),
             "min_days": tk.IntVar(value=3), "user_file": tk.StringVar(value=""), "missing": tk.StringVar(value=""),
-            "plot_quantity": tk.StringVar(value=""),
         }
         self.saved_fields = []
         self._load_settings()
@@ -291,37 +288,17 @@ class App(ttk.Frame):
     def _build_results(self):
         t = self.tab_res
         t.columnconfigure(0, weight=1)
-        t.rowconfigure(2, weight=1)
+        t.rowconfigure(1, weight=1)
         self.w_summary = ttk.Label(t, text="No run yet.", justify="left")
         self.w_summary.grid(row=0, column=0, sticky="w")
         cols = ("quantity", "DJF", "MAM", "JJA", "SON", "T days", "A days")
-        self.w_table = ttk.Treeview(t, columns=cols, show="headings", height=4)
+        self.w_table = ttk.Treeview(t, columns=cols, show="headings", height=10)
         for c in cols:
             self.w_table.heading(c, text=c if c in ("quantity", "T days", "A days") else f"T-A {c}")
             self.w_table.column(c, width=150 if c == "quantity" else 80, anchor="w" if c == "quantity" else "e")
-        self.w_table.grid(row=1, column=0, sticky="ew", pady=4)
-        self.plot_frame = ttk.Frame(t)
-        self.plot_frame.grid(row=2, column=0, sticky="nsew")
-        g = ttk.Frame(t)
-        g.grid(row=3, column=0, sticky="w", pady=4)
-        ttk.Label(g, text="Plot quantity").pack(side="left")
-        self.w_plotq = ttk.Combobox(g, textvariable=self.v["plot_quantity"], state="readonly", width=24)
-        self.w_plotq.pack(side="left", padx=6)
-        self.w_plotq.bind("<<ComboboxSelected>>", lambda e: self._draw())
-        self.w_saveplot = ttk.Button(g, text="Save plot...", command=self._save_plot, state="disabled")
-        self.w_saveplot.pack(side="left", padx=6)
-        self.fig = self.canvas = None
-        try:
-            import matplotlib
-            matplotlib.use("TkAgg")
-            from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
-            from matplotlib.figure import Figure
-            self.fig = Figure(figsize=(7.2, 3.2), dpi=96)
-            self.canvas = FigureCanvasTkAgg(self.fig, master=self.plot_frame)
-            self.canvas.get_tk_widget().pack(fill="both", expand=True)
-        except ImportError:
-            ttk.Label(self.plot_frame, foreground="gray",
-                      text="Plots need matplotlib:  python -m pip install matplotlib").pack(anchor="w")
+        self.w_table.grid(row=1, column=0, sticky="nsew", pady=4)
+        self._note(t, "The full Monthly, Calendar-month and Season tables, with T and A means and day counts, "
+                      "are in the output files (Excel sheets or CSV files).", 2, 0, 1)
 
     # ---------- results
     def _show_results(self, res):
@@ -330,7 +307,6 @@ class App(ttk.Frame):
                f"T {res['T']},  A {res['A']},  unlabelled {res['unlabelled']}")
         self.w_table.delete(*self.w_table.get_children())
         tabs = res.get("tables")
-        names = []
         if tabs:
             se = tabs["Seasons"]
             names = [c[:-4] for c in se.columns if c.endswith("_T-A")]
@@ -338,34 +314,11 @@ class App(ttk.Frame):
                 vals = [se.loc[s, f"{n}_T-A"] for s in SEASON_ORDER]
                 self.w_table.insert("", "end", values=[n] + [f"{x:.3g}" for x in vals]
                                     + [int(se[f"{n}_nT"].sum()), int(se[f"{n}_nA"].sum())])
-            txt += "\nT-A by season below (all years pooled); plot: T-A by calendar month and by season."
+            txt += "\nT - A by season below (all years pooled)."
         else:
-            txt += "\nNo quantities were chosen (tab 2), so there is nothing to plot."
+            txt += "\nNo quantities were chosen (tab 2): only the daily polarity was written."
         self.w_summary.config(text=txt)
-        self.w_plotq.config(values=names)
-        if names:
-            if self.v["plot_quantity"].get() not in names:
-                self.v["plot_quantity"].set(names[0])
-            self._draw()
         self.nb.select(self.tab_res)
-
-    def _draw(self):
-        if self.fig is None or not self.result or not self.result.get("tables"):
-            return
-        n = self.v["plot_quantity"].get()
-        plot_ta(self.fig, self.result["tables"], n, f"{self.result['first'][:4]}-{self.result['last'][:4]}")
-        self.canvas.draw()
-        self.w_saveplot.config(state="normal")
-
-    def _save_plot(self):
-        if self.fig is None:
-            return
-        f = filedialog.asksaveasfilename(defaultextension=".png", initialdir=self.v["out_dir"].get(),
-                                         initialfile=f"{self.v['name'].get()}_{self.v['plot_quantity'].get()}_TA.png",
-                                         filetypes=[("PNG image", "*.png"), ("PDF", "*.pdf"), ("SVG", "*.svg")])
-        if f:
-            self.fig.savefig(f, dpi=300, bbox_inches="tight")
-            self._log("Plot saved: " + f)
 
     # ---------- actions
     def _apply_preset(self, _=None):

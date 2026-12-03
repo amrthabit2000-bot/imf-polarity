@@ -21,7 +21,7 @@ issues too.
 ## Setting up a development copy
 
 ```
-python -m pip install -e .[test,plot]
+python -m pip install -e .[test]
 python -m pytest -q
 ```
 
